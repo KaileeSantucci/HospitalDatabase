@@ -102,8 +102,7 @@ WHERE procedure_id IS NULL;
 -- Foreign keys reference existing records.
 
 -- Each query should return an empty table if all foreign keys 
--- reference an existing row
-
+-- reference an existing row 
 SELECT source_code FROM Patients
 WHERE source_code NOT IN (SELECT source_code FROM Sources); 
 
@@ -191,11 +190,22 @@ WHERE admission_id NOT IN (SELECT admission_id FROM Admissions);
 
 -- Every admission belongs to an existing patient.
 
-
+-- The following query should return an empty table 
+-- if each admission refers to an existing patient row 
+-- An empty table means there is not any admission referring 
+-- to an non existing patient row 
+SELECT patient_id FROM Admissions
+WHERE patient_id NOT IN (SELECT patient_id FROM Patients);
 
 -- Every diagnosis references an existing admission and ICD-9 dictionary entry.
 
+-- The following querie should return an empty table 
+-- if each row refers to the existing identifiers 
+SELECT admission_id FROM Diagnosis
+WHERE admission_id NOT IN (SELECT admission_id FROM Admissions); 
 
+SELECT icd9_code FROM Diagnosis
+WHERE icd9_code NOT IN (SELECT icd9_code FROM ICD9Dictionary); 
 
 -- Where both patient and admission identifiers are stored, they identify the same patient.
 
