@@ -209,3 +209,11 @@ WHERE icd9_code NOT IN (SELECT icd9_code FROM ICD9Dictionary);
 
 -- Where both patient and admission identifiers are stored, they identify the same patient.
 
+-- The query shows if there are any admissions not referring to the same patient row 
+
+SELECT * FROM
+(SELECT Admissions.admission_id, Admissions.patient_id 
+FROM Diagnosis INNER JOIN Admissions 
+ON Diagnosis.admission_id = Admissions.admission_id 
+AND Diagnosis.patient_id <> Admissions.patient_id); 
+
