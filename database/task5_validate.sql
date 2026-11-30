@@ -217,3 +217,14 @@ FROM Diagnosis INNER JOIN Admissions
 ON Diagnosis.admission_id = Admissions.admission_id 
 AND Diagnosis.patient_id <> Admissions.patient_id); 
 
+-- Validate the composite foreign key between RadiologyExaminations and DiagnosticOrders.
+SELECT r.radiology_exam_id, r.order_id, r.admission_id
+FROM RadiologyExaminations r
+WHERE r.order_id IS NOT NULL
+  AND r.admission_id IS NOT NULL
+  AND NOT EXISTS (
+    SELECT 1
+    FROM DiagnosticOrders d
+    WHERE d.order_id = r.order_id
+      AND d.admission_id = r.admission_id
+);
