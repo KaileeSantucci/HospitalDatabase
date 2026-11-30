@@ -101,11 +101,101 @@ WHERE procedure_id IS NULL;
 
 -- Foreign keys reference existing records.
 
+-- Each query should return an empty table if all foreign keys 
+-- reference an existing row
 
+SELECT source_code FROM Patients
+WHERE source_code NOT IN (SELECT source_code FROM Sources); 
+
+SELECT source_code FROM PatientSourceMapping
+WHERE source_code NOT IN (SELECT source_code FROM Sources); 
+
+
+SELECT patient_id FROM PatientSourceMapping
+WHERE patient_id NOT IN (SELECT patient_id FROM Patients); 
+
+SELECT patient_id FROM Admissions
+WHERE patient_id NOT IN (SELECT patient_id FROM Patients);
+
+SELECT source_code FROM Admissions
+WHERE source_code NOT IN (SELECT source_code FROM Sources); 
+
+SELECT source_code FROM Diagnosis
+WHERE source_code NOT IN (SELECT source_code FROM Sources); 
+
+SELECT patient_id FROM Diagnosis
+WHERE patient_id NOT IN (SELECT patient_id FROM Patients); 
+
+SELECT icd9_code FROM Diagnosis
+WHERE icd9_code NOT IN (SELECT icd9_code FROM ICD9Dictionary); 
+
+SELECT admission_id FROM Diagnosis
+WHERE admission_id NOT IN (SELECT admission_id FROM Admissions); 
+
+SELECT source_code FROM TriageAssessments
+WHERE source_code NOT IN (SELECT source_code FROM Sources); 
+
+SELECT admission_id FROM TriageAssessments
+WHERE admission_id NOT IN (SELECT admission_id FROM Admissions); 
+
+SELECT source_code FROM ClinicalNotes
+WHERE source_code NOT IN (SELECT source_code FROM Sources); 
+
+SELECT admission_id FROM ClinicalNotes
+WHERE admission_id NOT IN (SELECT admission_id FROM Admissions); 
+
+SELECT admission_id FROM UnitStays
+WHERE admission_id NOT IN (SELECT admission_id FROM Admissions); 
+
+SELECT source_code FROM UnitStays
+WHERE source_code NOT IN (SELECT source_code FROM Sources); 
+
+SELECT admission_id FROM DiagnosticOrders
+WHERE admission_id NOT IN (SELECT admission_id FROM Admissions); 
+
+SELECT source_code FROM DiagnosticOrders
+WHERE source_code NOT IN (SELECT source_code FROM Sources); 
+
+SELECT order_id FROM DiagnosticExaminations
+WHERE order_id NOT IN (SELECT order_id FROM DiagnosticOrders); 
+
+SELECT source_code FROM DiagnosticExaminations
+WHERE source_code NOT IN (SELECT source_code FROM Sources); 
+
+SELECT order_id FROM RadiologyExaminations
+WHERE order_id NOT IN (SELECT order_id FROM DiagnosticOrders); 
+
+SELECT source_code FROM RadiologyExaminations
+WHERE source_code NOT IN (SELECT source_code FROM Sources); 
+
+SELECT admission_id FROM RadiologyExaminations
+WHERE admission_id NOT IN (SELECT admission_id FROM Admissions); 
+
+SELECT radiology_exam_id FROM RadiologyReports
+WHERE radiology_exam_id NOT IN (SELECT radiology_exam_id FROM RadiologyExaminations); 
+
+SELECT source_code FROM RadiologyReports
+WHERE source_code NOT IN (SELECT source_code FROM Sources); 
+
+SELECT source_code FROM DischargeRecords
+WHERE source_code NOT IN (SELECT source_code FROM Sources); 
+
+SELECT admission_id FROM DischargeRecords
+WHERE admission_id NOT IN (SELECT admission_id FROM Admissions); 
+
+SELECT source_code FROM SurgicalProcedures
+WHERE source_code NOT IN (SELECT source_code FROM Sources); 
+
+SELECT admission_id FROM SurgicalProcedures
+WHERE admission_id NOT IN (SELECT admission_id FROM Admissions); 
 
 -- Every admission belongs to an existing patient.
 
+
+
 -- Every diagnosis references an existing admission and ICD-9 dictionary entry.
+
+
 
 -- Where both patient and admission identifiers are stored, they identify the same patient.
 
