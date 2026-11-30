@@ -1,124 +1,111 @@
 -- Task 5: Enforce and Validate Data Integrity
 
--- // Primary keys are unique and non-null 
-ALTER TABLE Patients
-ALTER COLUMN patient_id SET NOT NULL, 
-ADD CONSTRAINT unique_patient_id UNIQUE (patient_id); 
+-- Validation queries 
 
-ALTER TABLE Admissions
-ALTER COLUMN admission_id SET NOT NULL, 
-ADD CONSTRAINT unique_admission_id UNIQUE (admission_id); 
+-- Primary keys are unique and non-null.
 
-ALTER TABLE DiagnosticOrders
-ALTER COLUMN order_id SET NOT NULL, 
-ADD CONSTRAINT unique_order_id UNIQUE (order_id); 
+-- The two queries should return the same number if the identifiers are unique 
+SELECT COUNT(DISTINCT source_code) FROM Sources; 
+SELECT COUNT(source_code) FROM Sources;
 
-ALTER TABLE DiagnosticExaminations
-ALTER COLUMN exam_id SET NOT NULL, 
-ADD CONSTRAINT unique_exam_id UNIQUE (exam_id); 
+SELECT COUNT(DISTINCT patient_id) FROM Patients; 
+SELECT COUNT(patient_id) FROM Patients;
 
-ALTER TABLE Diagnosis
-ALTER COLUMN diagnosis_id SET NOT NULL, 
-ADD CONSTRAINT unique_diagnosis_id UNIQUE (diagnosis_id); 
+SELECT COUNT(DISTINCT mapping_id) FROM PatientSourceMapping; 
+SELECT COUNT(mapping_id) FROM PatientSourceMapping;
 
-ALTER TABLE SurgicalProcedures
-ALTER COLUMN procedure_id SET NOT NULL, 
-ADD CONSTRAINT unique_procedure_id UNIQUE (procedure_id); 
+SELECT COUNT(DISTINCT admission_id) FROM Admissions; 
+SELECT COUNT(admission_id) FROM Admissions;
 
-ALTER TABLE DischargeRecords
-ALTER COLUMN discharge_id SET NOT NULL, 
-ADD CONSTRAINT unique_discharge_id UNIQUE (discharge_id); 
+SELECT COUNT(DISTINCT icd9_code) FROM ICD9Dictionary; 
+SELECT COUNT(icd9_code) FROM ICD9Dictionary;
 
-ALTER TABLE ICD9Dictionary
-ALTER COLUMN icd9_code SET NOT NULL, 
-ADD CONSTRAINT unique_icd9_code UNIQUE (icd9_code);  
+SELECT COUNT(DISTINCT diagnosis_id) FROM Diagnosis; 
+SELECT COUNT(diagnosis_id) FROM Diagnosis; 
 
-ALTER TABLE TriageAssessments
-ALTER COLUMN triage_id SET NOT NULL, 
-ADD CONSTRAINT unique_triage_id UNIQUE (triage_id); 
+SELECT COUNT(DISTINCT triage_id) FROM TriageAssessments; 
+SELECT COUNT(triage_id) FROM TriageAssessments; 
 
-ALTER TABLE ClinicalNotes
-ALTER COLUMN note_id SET NOT NULL, 
-ADD CONSTRAINT unique_note_id UNIQUE (note_id); 
+SELECT COUNT(DISTINCT note_id) FROM ClinicalNotes; 
+SELECT COUNT(note_id) FROM ClinicalNotes; 
 
-ALTER TABLE UnitStays
-ALTER COLUMN unit_stay_id SET NOT NULL, 
-ADD CONSTRAINT unique_unit_stay_id UNIQUE (unit_stay_id); 
+SELECT COUNT(DISTINCT unit_stay_id) FROM UnitStays; 
+SELECT COUNT(unit_stay_id) FROM UnitStays; 
 
-ALTER TABLE RadiologyExaminations
-ALTER COLUMN radiology_exam_id SET NOT NULL, 
-ADD CONSTRAINT unique_radiology_exam_id UNIQUE (radiology_exam_id);
+SELECT COUNT(DISTINCT order_id) FROM DiagnosticOrders; 
+SELECT COUNT(order_id) FROM DiagnosticOrders; 
 
-ALTER TABLE RadiologyReports
-ALTER COLUMN report_id SET NOT NULL, 
-ADD CONSTRAINT unique_report_id UNIQUE (report_id);
+SELECT COUNT(DISTINCT exam_id) FROM DiagnosticExaminations; 
+SELECT COUNT(exam_id) FROM DiagnosticExaminations; 
 
--- // Foreign keys reference existing records 
-ALTER TABLE Admissions
-ADD CONSTRAINT existing_patient_id FOREIGN KEY (patient_id) REFERENCES Patients(patient_id); 
+SELECT COUNT(DISTINCT radiology_exam_id) FROM RadiologyExaminations; 
+SELECT COUNT(radiology_exam_id) FROM RadiologyExaminations; 
 
-ALTER TABLE DiagnosticOrders
-ADD CONSTRAINT existing_admission_id FOREIGN KEY (admission_id) REFERENCES Admissions(admission_id); 
+SELECT COUNT(DISTINCT report_id) FROM RadiologyReports; 
+SELECT COUNT(report_id) FROM RadiologyReports; 
 
-ALTER TABLE DiagnosticExaminations
-ADD CONSTRAINT existing_order_id FOREIGN KEY (order_id) REFERENCES DiagnosticOrders(order_id); 
+SELECT COUNT(DISTINCT discharge_id) FROM DischargeRecords; 
+SELECT COUNT(discharge_id) FROM DischargeRecords; 
 
-ALTER TABLE Diagnosis
-ADD CONSTRAINT existing_patient_id FOREIGN KEY (patient_id) REFERENCES Patients(patient_id),
-ADD CONSTRAINT existing_admission_id FOREIGN KEY (admission_id) REFERENCES Admissions(admission_id),
-ADD CONSTRAINT existing_icd9_code FOREIGN KEY (icd9_code) REFERENCES ICD9Dictionary(icd9_code); 
+SELECT COUNT(DISTINCT procedure_id) FROM SurgicalProcedures; 
+SELECT COUNT(procedure_id) FROM SurgicalProcedures; 
 
-ALTER TABLE SurgicalProcedures
-ADD CONSTRAINT existing_admission_id FOREIGN KEY (admission_id) REFERENCES Admissions(admission_id); 
+-- Each query should return an empty table as there 
+-- should not be any null identifiers in any table. 
 
-ALTER TABLE DischargeRecords
-ADD CONSTRAINT existing_admission_id FOREIGN KEY (admission_id) REFERENCES Admissions(admission_id); 
+SELECT source_code FROM Sources
+WHERE source_code IS NULL;
 
-ALTER TABLE TriageAssessments
-ADD CONSTRAINT existing_admission_id FOREIGN KEY (admission_id) REFERENCES Admissions(admission_id); 
 
-ALTER TABLE ClinicalNotes
-ADD CONSTRAINT existing_admission_id FOREIGN KEY (admission_id) REFERENCES Admissions(admission_id); 
+SELECT patient_id FROM Patients
+WHERE patient_id IS NULL;
 
-ALTER TABLE UnitStays
-ADD CONSTRAINT existing_admission_id FOREIGN KEY (admission_id) REFERENCES Admissions(admission_id); 
+SELECT mapping_id FROM PatientSourceMapping
+WHERE mapping_id IS NULL; 
 
-ALTER TABLE RadiologyExaminations
-ADD CONSTRAINT existing_admission_id FOREIGN KEY (admission_id) REFERENCES Admissions(admission_id),
-ADD CONSTRAINT existing_order_id FOREIGN KEY (order_id) REFERENCES DiagnosticOrders(order_id); 
+SELECT admission_id FROM Admissions
+WHERE admission_id IS NULL; 
 
-ALTER TABLE RadiologyReports
-ADD CONSTRAINT existing_radiology_exam_id FOREIGN KEY (radiology_exam_id) REFERENCES RadiologyExaminations(radiology_exam_id); 
+SELECT icd9_code FROM ICD9Dictionary
+WHERE icd9_code IS NULL;
 
--- // Every admission belongs to an existing patient 
+SELECT diagnosis_id FROM Diagnosis
+WHERE diagnosis_id IS NULL;
 
--- This was already checked in the previous point 
-ALTER TABLE Admissions
-ADD CONSTRAINT existing_patient_id FOREIGN KEY (patient_id) REFERENCES Patients(patient_id); 
+SELECT triage_id FROM TriageAssessments
+WHERE triage_id IS NULL;
 
--- // Every diagnosis references an existing admission and ICD-9 dictionary entry 
+SELECT note_id FROM ClinicalNotes
+WHERE note_id IS NULL;
 
--- This was also already checked in a previous point 
-ALTER TABLE Diagnosis
-ADD CONSTRAINT existing_admission_id FOREIGN KEY (admission_id) REFERENCES Admissions(admission_id),  
-ADD CONSTRAINT existing_icd9_code FOREIGN KEY (icd9_code) REFERENCES ICD9Dictionary(icd9_code); 
+SELECT unit_stay_id FROM UnitStays
+WHERE unit_stay_id IS NULL;
 
--- // Where both patient and admission identifiers are stored, they identify the same patient 
+SELECT order_id FROM DiagnosticOrders
+WHERE order_id IS NULL; 
 
-CREATE FUNCTION identify_same_patient() RETURNS trigger AS $identify_same_patient$ 
-    BEGIN
-        -- Check if the row having that admission_id has the same patient_id 
-        -- Delete it if it does not have the same patient_id 
-        IF (NEW.patient_id <> (SELECT Admissions.patient_id FROM Admissions WHERE NEW.admission_id = Admissions.admission_id)) THEN 
-            DELETE FROM Diagnosis 
-            WHERE (diagnosis_id = NEW.diagnosis_id); 
-        END IF; 
+SELECT exam_id FROM DiagnosticExaminations
+WHERE exam_id IS NULL; 
 
-        RETURN NEW;
-    END; 
-$identify_same_patient$ LANGUAGE plpgsql;
+SELECT radiology_exam_id FROM RadiologyExaminations
+WHERE radiology_exam_id IS NULL; 
 
-CREATE TRIGGER identify_same_patient 
-AFTER INSERT ON Diagnosis 
-FOR EACH ROW 
-EXECUTE FUNCTION identify_same_patient(); 
+SELECT report_id FROM RadiologyReports
+WHERE report_id IS NULL; 
+
+SELECT discharge_id FROM DischargeRecords
+WHERE discharge_id IS NULL; 
+
+SELECT procedure_id FROM SurgicalProcedures
+WHERE procedure_id IS NULL; 
+
+-- Foreign keys reference existing records.
+
+
+
+-- Every admission belongs to an existing patient.
+
+-- Every diagnosis references an existing admission and ICD-9 dictionary entry.
+
+-- Where both patient and admission identifiers are stored, they identify the same patient.
+
