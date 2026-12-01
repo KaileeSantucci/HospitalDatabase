@@ -41,9 +41,9 @@ R4.03    | Diagnosis -> admission & ICD-9     | ICD-9 codes not in a valid ICD-9
 R5.01    | Patient & admission IDs agree      | Diagnosis.patient_id <> its admission's patient             | 0          | PASS  
 R5.02    | Patient & admission IDs agree      | Radiology exam admission <> its order's admission           | 0          | PASS  
 R5.03    | Patient & admission IDs agree      | Mapping row disagrees with patient's source record          | 0          | PASS  
-R6.01    | Discharge after admission          | Admissions.discharge_datetime < admission_datetime          | 0          | PASS  
-R6.02    | Discharge after admission          | DischargeRecords.discharge_datetime < admission_datetime    | 0          | PASS  
-R7.01    | Unit exit after entry              | UnitStays.exit_datetime < entry_datetime                    | 0          | PASS  
+R6.01    | Discharge after admission          | Admissions.discharge_datetime <= admission_datetime         | 0          | PASS  
+R6.02    | Discharge after admission          | DischargeRecords.discharge_datetime <= admission_datetime   | 0          | PASS  
+R7.01    | Unit exit after entry              | UnitStays.exit_datetime <= entry_datetime                   | 0          | PASS  
 R7.02    | Unit exit after entry              | Unit stay outside its admission                             | 0          | PASS  
 R7.03    | Unit exit after entry              | Open unit stay on a completed admission                     | 0          | PASS  
 R8.01    | Events within admission            | Diagnostic examinations outside admission                   | 0          | PASS  

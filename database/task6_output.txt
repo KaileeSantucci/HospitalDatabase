@@ -46,9 +46,9 @@ section
 
 admission_type | north_america | europe | asia | oceania | all_continents
 ---------------+---------------+--------+------+---------+---------------
+outpatient     | 325           | 325    | 325  | 325     | 1300          
 urgent         | 325           | 325    | 325  | 325     | 1300          
 elective       | 325           | 325    | 325  | 325     | 1300          
-outpatient     | 325           | 325    | 325  | 325     | 1300          
 emergency      | 325           | 325    | 325  | 325     | 1300          
 (4 rows)
 
@@ -170,18 +170,18 @@ section
 6b. Invalid chronology (every value should be 0)
 (1 row)
 
-rule                                         | violations
----------------------------------------------+-----------
-Admission after the patient's death          | 0         
-Clinical note outside its admission          | 0         
-Diagnostic exam before its order             | 0         
-Diagnostic exam outside its admission        | 0         
-Discharge before admission                   | 0         
-Discharge record time differs from admission | 0         
-Radiology exam outside its admission         | 0         
-Radiology report before its exam             | 0         
-Surgery outside its admission                | 0         
-Triage outside its admission                 | 0         
-Unit exit before unit entry                  | 0         
-Unit stay outside its admission              | 0         
+rule                                              | violations
+--------------------------------------------------+-----------
+Admission after the patient's death               | 0         
+Clinical note outside its admission               | 0         
+Diagnostic exam before its order                  | 0         
+Diagnostic exam outside its admission             | 0         
+Discharge not after admission (earlier or equal)  | 0         
+Discharge record time differs from admission      | 0         
+Radiology exam outside its admission              | 0         
+Radiology report before its exam                  | 0         
+Surgery outside its admission                     | 0         
+Triage outside its admission                      | 0         
+Unit exit not after unit entry (earlier or equal) | 0         
+Unit stay outside its admission                   | 0         
 (12 rows)

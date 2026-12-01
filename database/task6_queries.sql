@@ -316,10 +316,10 @@ ORDER BY child_table, parent_table;
 SELECT '6b. Invalid chronology (every value should be 0)' AS section;
 
 SELECT rule, violations FROM (
-          SELECT 'Discharge before admission' AS rule, COUNT(*) AS violations
-          FROM Admissions WHERE discharge_datetime < admission_datetime
-UNION ALL SELECT 'Unit exit before unit entry', COUNT(*)
-          FROM UnitStays WHERE exit_datetime < entry_datetime
+          SELECT 'Discharge not after admission (earlier or equal)' AS rule, COUNT(*) AS violations
+          FROM Admissions WHERE discharge_datetime <= admission_datetime
+UNION ALL SELECT 'Unit exit not after unit entry (earlier or equal)', COUNT(*)
+          FROM UnitStays WHERE exit_datetime <= entry_datetime
 UNION ALL SELECT 'Unit stay outside its admission', COUNT(*)
           FROM UnitStays u JOIN Admissions a USING (admission_id)
           WHERE u.entry_datetime < a.admission_datetime

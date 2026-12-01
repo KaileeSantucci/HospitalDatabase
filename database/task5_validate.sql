@@ -116,15 +116,15 @@ UNION ALL SELECT 'R5.03', 'Patient & admission IDs agree', 'Mapping row disagree
                  WHERE m.source_code <> p.source_code OR m.source_patient_id <> p.source_record_id
 
 -- ---- R6. Discharge times occur after admission times ---------------
-UNION ALL SELECT 'R6.01', 'Discharge after admission', 'Admissions.discharge_datetime < admission_datetime',
-                 COUNT(*) FROM Admissions WHERE discharge_datetime < admission_datetime
-UNION ALL SELECT 'R6.02', 'Discharge after admission', 'DischargeRecords.discharge_datetime < admission_datetime',
+UNION ALL SELECT 'R6.01', 'Discharge after admission', 'Admissions.discharge_datetime <= admission_datetime',
+                 COUNT(*) FROM Admissions WHERE discharge_datetime <= admission_datetime
+UNION ALL SELECT 'R6.02', 'Discharge after admission', 'DischargeRecords.discharge_datetime <= admission_datetime',
                  COUNT(*) FROM DischargeRecords d JOIN Admissions a ON a.admission_id = d.admission_id
-                 WHERE d.discharge_datetime < a.admission_datetime
+                 WHERE d.discharge_datetime <= a.admission_datetime
 
 -- ---- R7. Unit exit times occur after unit entry times --------------
-UNION ALL SELECT 'R7.01', 'Unit exit after entry', 'UnitStays.exit_datetime < entry_datetime',
-                 COUNT(*) FROM UnitStays WHERE exit_datetime < entry_datetime
+UNION ALL SELECT 'R7.01', 'Unit exit after entry', 'UnitStays.exit_datetime <= entry_datetime',
+                 COUNT(*) FROM UnitStays WHERE exit_datetime <= entry_datetime
 UNION ALL SELECT 'R7.02', 'Unit exit after entry', 'Unit stay outside its admission',
                  COUNT(*) FROM UnitStays u JOIN Admissions a ON a.admission_id = u.admission_id
                  WHERE u.entry_datetime < a.admission_datetime
@@ -256,8 +256,8 @@ ORDER BY string_to_array(substring(check_id FROM 2), '.')::int[];
 -- (Re-runs the counts in compact form so the grader sees one number.)
 SELECT COUNT(*) AS rows_with_violations_total
 FROM (
-          SELECT admission_id FROM Admissions WHERE discharge_datetime < admission_datetime
-UNION ALL SELECT unit_stay_id FROM UnitStays WHERE exit_datetime < entry_datetime
+          SELECT admission_id FROM Admissions WHERE discharge_datetime <= admission_datetime
+UNION ALL SELECT unit_stay_id FROM UnitStays WHERE exit_datetime <= entry_datetime
 UNION ALL SELECT d.diagnosis_id FROM Diagnosis d JOIN Admissions a USING (admission_id) WHERE d.patient_id <> a.patient_id
 UNION ALL SELECT a.admission_id FROM Admissions a WHERE a.discharge_datetime IS NOT NULL
           AND NOT EXISTS (SELECT 1 FROM Diagnosis d WHERE d.admission_id = a.admission_id AND d.diagnosis_type = 'Primary')

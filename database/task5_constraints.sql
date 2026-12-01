@@ -18,6 +18,40 @@
 -- Part 1: extra ordinary constraints
 -- ---------------------------------------------------------------------
 
+-- Discharge must be strictly AFTER admission, and unit exit strictly AFTER
+-- unit entry. schema.sql allowed equal times (>=), which would accept a
+-- zero-length admission or unit stay. The original unnamed checks are found
+-- by their definition and replaced with named, strict versions.
+DO $$
+DECLARE
+    old_name TEXT;
+BEGIN
+    FOR old_name IN
+        SELECT conname FROM pg_constraint
+        WHERE conrelid = 'admissions'::regclass AND contype = 'c'
+          AND pg_get_constraintdef(oid) LIKE '%discharge_datetime >= admission_datetime%'
+    LOOP
+        EXECUTE format('ALTER TABLE Admissions DROP CONSTRAINT %I', old_name);
+    END LOOP;
+
+    FOR old_name IN
+        SELECT conname FROM pg_constraint
+        WHERE conrelid = 'unitstays'::regclass AND contype = 'c'
+          AND pg_get_constraintdef(oid) LIKE '%exit_datetime >= entry_datetime%'
+    LOOP
+        EXECUTE format('ALTER TABLE UnitStays DROP CONSTRAINT %I', old_name);
+    END LOOP;
+END;
+$$;
+
+ALTER TABLE Admissions DROP CONSTRAINT IF EXISTS chk_discharge_after_admission;
+ALTER TABLE Admissions ADD CONSTRAINT chk_discharge_after_admission
+    CHECK (discharge_datetime IS NULL OR discharge_datetime > admission_datetime);
+
+ALTER TABLE UnitStays DROP CONSTRAINT IF EXISTS chk_exit_after_entry;
+ALTER TABLE UnitStays ADD CONSTRAINT chk_exit_after_entry
+    CHECK (exit_datetime IS NULL OR exit_datetime > entry_datetime);
+
 -- ICD-9 codes are strings in one of the three valid ICD-9-CM shapes:
 -- 3 digits (+ up to 2 decimals), V + 2 digits, or E + 3 digits.
 ALTER TABLE ICD9Dictionary DROP CONSTRAINT IF EXISTS chk_icd9_code_format;

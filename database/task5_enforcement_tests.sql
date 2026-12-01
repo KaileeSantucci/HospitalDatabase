@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Task 5: Enforcement tests
--- Each test tries to insert or change a row that breaks one rule and
+-- Each test (28 in total) tries to insert or change a row that breaks one rule and
 -- expects the database to REJECT it. Prints PASS when the database
 -- refuses the bad row and FAIL when it accepts it.
 -- Everything runs inside one transaction that is rolled back at the end,
@@ -74,11 +74,16 @@ SELECT result FROM (VALUES
 -- R6 discharge after admission
  (pg_temp.expect_reject('R6  discharge before admission',
    $q$UPDATE Admissions SET discharge_datetime = TIMESTAMP '2023-01-01 00:00' WHERE admission_id = 990001$q$)),
+ (pg_temp.expect_reject('R6  discharge at the same moment as admission (zero length)',
+   $q$UPDATE Admissions SET discharge_datetime = admission_datetime WHERE admission_id = 990001$q$)),
 
 -- R7 unit exit after entry
  (pg_temp.expect_reject('R7  unit exit before entry',
    $q$INSERT INTO UnitStays (admission_id, unit_type, entry_datetime, exit_datetime, responsible_physician, source_code, source_record_id)
       VALUES (990001, 'ICU', TIMESTAMP '2023-01-12 10:00', TIMESTAMP '2023-01-11 10:00', 'Dr', 'A', 'TEST-BAD')$q$)),
+ (pg_temp.expect_reject('R7  unit exit at the same moment as entry (zero length)',
+   $q$INSERT INTO UnitStays (admission_id, unit_type, entry_datetime, exit_datetime, responsible_physician, source_code, source_record_id)
+      VALUES (990001, 'ICU', TIMESTAMP '2023-01-12 10:00', TIMESTAMP '2023-01-12 10:00', 'Dr', 'A', 'TEST-BAD')$q$)),
  (pg_temp.expect_reject('R7  unit stay ending after the admission ended',
    $q$INSERT INTO UnitStays (admission_id, unit_type, entry_datetime, exit_datetime, responsible_physician, source_code, source_record_id)
       VALUES (990001, 'ICU', TIMESTAMP '2023-01-12 10:00', TIMESTAMP '2023-02-01 10:00', 'Dr', 'A', 'TEST-BAD')$q$)),

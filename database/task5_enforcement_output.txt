@@ -9,8 +9,10 @@ PASS  R4  diagnosis for an admission that does not exist  -> insert or update on
 PASS  R4  diagnosis with an ICD-9 code not in the dictionary  -> insert or update on table "diagnosis" violates foreign key constraint "diagnosis_icd9_code_fkey"                   
 PASS  R4  ICD-9 code in an invalid format  -> new row for relation "icd9dictionary" violates check constraint "chk_icd9_code_format"                                                
 PASS  R5  diagnosis patient differs from admission patient  -> insert or update on table "diagnosis" violates foreign key constraint "fk_diagnosis_admission_patient"               
-PASS  R6  discharge before admission  -> new row for relation "admissions" violates check constraint "admissions_check"                                                             
-PASS  R7  unit exit before entry  -> new row for relation "unitstays" violates check constraint "unitstays_check"                                                                   
+PASS  R6  discharge before admission  -> new row for relation "admissions" violates check constraint "chk_discharge_after_admission"                                                
+PASS  R6  discharge at the same moment as admission (zero length)  -> new row for relation "admissions" violates check constraint "chk_discharge_after_admission"                   
+PASS  R7  unit exit before entry  -> new row for relation "unitstays" violates check constraint "chk_exit_after_entry"                                                              
+PASS  R7  unit exit at the same moment as entry (zero length)  -> new row for relation "unitstays" violates check constraint "chk_exit_after_entry"                                 
 PASS  R7  unit stay ending after the admission ended  -> unitstays.exit_datetime = 2023-02-01 10:00:00 is outside admission 990001 (2023-01-10 08:00:00 to 2023-01-15 12:00:00)     
 PASS  R8  surgery after discharge  -> surgicalprocedures.procedure_datetime = 2023-03-01 10:00:00 is outside admission 990001 (2023-01-10 08:00:00 to 2023-01-15 12:00:00)          
 PASS  R8  radiology exam before admission  -> radiologyexaminations.exam_datetime = 2022-12-01 10:00:00 is outside admission 990001 (2023-01-10 08:00:00 to 2023-01-15 12:00:00)    
@@ -26,7 +28,7 @@ PASS  R11 triage priority outside domain  -> new row for relation "triageassessm
 PASS  R11 heart rate outside plausible range  -> new row for relation "triageassessments" violates check constraint "chk_triage_ranges"                                             
 PASS  R11 pain level outside 0-10  -> new row for relation "triageassessments" violates check constraint "triageassessments_pain_level_check"                                       
 PASS  6.2 same source record imported twice  -> duplicate key value violates unique constraint "admissions_source_code_source_record_id_key"                                        
-(24 rows)
+(26 rows)
 
 result                                                                                                                 
 -----------------------------------------------------------------------------------------------------------------------
