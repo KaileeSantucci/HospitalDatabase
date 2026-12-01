@@ -272,6 +272,13 @@ def main():
                     # Store the number of inserted and skipped records
                     results.append((table_name, inserted, skipped))
 
+                # Run the deferred Task 5 checks now (e.g. every completed
+                # admission has a Primary diagnosis). Any violation raises here
+                # and the whole import is rolled back. This must happen before
+                # the ALTER TABLE statements below, which PostgreSQL refuses
+                # while deferred trigger events are still pending.
+                cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+
                 # Synchronize identity sequences after all records are imported
                 for csv_name, table_name in TABLES:
                     sync_identity(cursor, table_name)
